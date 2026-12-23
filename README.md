@@ -13,8 +13,6 @@ Built a **governed, read-only Text-to-DAX AI Agent** in Python inside Microsoft 
 - **Avg Eval Latency (latest):** **3.94 s** (live 3-step tool-calling: `get_schema → validate_dax → execute_dax`)
 - **CI Quality Gate:** GitHub Actions (`Ruff` + `Pytest` + offline guardrail tests + PBIR JSON schema checks + secret scanner)
 
-*(Przeciągnij tutaj w edytorze GitHub swój screen raportu v2 `rp_ai_agent_monitor.png` i usuń tę linię.)*
-
 ---
 
 ## Architecture
