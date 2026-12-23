@@ -5,9 +5,10 @@
 ![Microsoft Fabric](https://img.shields.io/badge/Microsoft%20Fabric-Trial%20%7C%20Direct%20Lake-0F172A)
 ![LLM](https://img.shields.io/badge/LLM-Gemini%203.5%20Flash--Lite-2563EB)
 
-<img width="1152" height="647" alt="rp_ai_agent_monitor" src="https://github.com/user-attachments/assets/de29e40d-dcfc-4bca-a15e-c69977546c2a" />
-
 ## TL;DR
+
+<img width="1152" height="647" alt="rp_ai_agent_monitor" src="https://github.com/user-attachments/assets/766e1876-3a8e-40a5-96b9-da63f6d1c47f" />
+
 Built a **governed, read-only Text-to-DAX AI Agent** in Python inside Microsoft Fabric (without paid Copilot or Fabric Data Agent), querying the semantic model `sm_analytics_core` from project #16 (`16_fabric-bi-analytics-pbir`), logging telemetry to OneLake Delta (`lh_ai_agent`), benchmarking against a **12-case Golden QA + Prompt-Injection suite**, and monitoring results in a programmatically generated **PBIR v2 dark-mode report (`rp_ai_agent_monitor`)**.
 
 - **Golden QA Accuracy (latest):** **100.0% (12/12)** — improved from **91.7% (11/12)** after targeted prompt fix on `Q10`
@@ -91,5 +92,8 @@ flowchart LR
 - Read-only analytical scope: no write-back, no Azure Key Vault integration, single-turn Q&A without persistent user memory.
 - `sempy.fabric.evaluate_dax()` emits informational serialization notices for object-typed measures (`[Sales]`, `[Margin]`).
 
+---
+
 ## License
-[MIT](LICENSE) — Kamil Soszka
+
+This project is licensed under the [MIT License](LICENSE).
