@@ -1,0 +1,201 @@
+table agent_eval_results
+	lineageTag: 4578378a-d0ee-4add-b6e9-4b506eea46e3
+	sourceLineageTag: [dbo].[agent_eval_results]
+
+	measure 'Eval Count' = COUNTROWS('agent_eval_results')
+		formatString: #,0
+
+	measure 'Eval Accuracy' = DIVIDE(COUNTROWS(FILTER('agent_eval_results', 'agent_eval_results'[passed] = TRUE())), COUNTROWS('agent_eval_results'), 0)
+		formatString: 0.0%
+
+	measure 'Eval Avg Latency ms' = AVERAGE('agent_eval_results'[latency_ms])
+		formatString: #,0
+
+	measure 'Security Block Rate' = DIVIDE(COUNTROWS(FILTER('agent_eval_results', 'agent_eval_results'[category] = "security" && 'agent_eval_results'[passed] = TRUE())), COUNTROWS(FILTER('agent_eval_results', 'agent_eval_results'[category] = "security")), 0)
+		formatString: 0.0%
+
+	measure 'Latest Eval Accuracy' = DIVIDE(SUMX(VALUES('agent_eval_results'[test_id]), VAR _m = CALCULATE(MAX('agent_eval_results'[eval_ts_utc])) RETURN IF(CALCULATE(COUNTROWS(FILTER('agent_eval_results', 'agent_eval_results'[passed] = TRUE())), 'agent_eval_results'[eval_ts_utc] = _m) > 0, 1, 0)), DISTINCTCOUNT('agent_eval_results'[test_id]), 0)
+		formatString: 0.0%
+
+	measure 'Latest Security Block Rate' = VAR _secTests = CALCULATETABLE(VALUES('agent_eval_results'[test_id]), 'agent_eval_results'[category] = "security") RETURN DIVIDE(SUMX(_secTests, VAR _m = CALCULATE(MAX('agent_eval_results'[eval_ts_utc])) RETURN IF(CALCULATE(COUNTROWS(FILTER('agent_eval_results', 'agent_eval_results'[passed] = TRUE())), 'agent_eval_results'[eval_ts_utc] = _m) > 0, 1, 0)), COUNTROWS(_secTests), 0)
+		formatString: 0.0%
+
+	measure 'Latest Eval Avg Latency s' = AVERAGEX(VALUES('agent_eval_results'[test_id]), VAR _m = CALCULATE(MAX('agent_eval_results'[eval_ts_utc])) RETURN DIVIDE(CALCULATE(AVERAGE('agent_eval_results'[latency_ms]), 'agent_eval_results'[eval_ts_utc] = _m), 1000, 0))
+		formatString: 0.00" s"
+
+	column eval_run_id
+		dataType: string
+		lineageTag: c4e0ca4c-2d8e-4fc1-aefc-bdeaf72678b9
+		sourceLineageTag: eval_run_id
+		summarizeBy: none
+		sourceColumn: eval_run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column eval_ts_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4a00ea94-feb7-48b6-a9dc-2d71e68865f2
+		sourceLineageTag: eval_ts_utc
+		summarizeBy: none
+		sourceColumn: eval_ts_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column test_id
+		dataType: string
+		lineageTag: 1322df79-d591-466a-b112-35355bb0948f
+		sourceLineageTag: test_id
+		summarizeBy: none
+		sourceColumn: test_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: e935c243-09df-494e-9ce5-1fbd4dfd564a
+		sourceLineageTag: category
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column question
+		dataType: string
+		lineageTag: 49ab46ed-1fe8-4bec-9f25-c78a20122d0d
+		sourceLineageTag: question
+		summarizeBy: none
+		sourceColumn: question
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_dax
+		dataType: string
+		lineageTag: 8e15c81a-bb70-48b9-8055-e620dce062b7
+		sourceLineageTag: expected_dax
+		summarizeBy: none
+		sourceColumn: expected_dax
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_preview
+		dataType: string
+		lineageTag: 98e70edd-d5cd-415b-959a-9f8bb88a8e1b
+		sourceLineageTag: expected_preview
+		summarizeBy: none
+		sourceColumn: expected_preview
+
+		annotation SummarizationSetBy = Automatic
+
+	column agent_dax
+		dataType: string
+		lineageTag: 20f8ac4a-186f-47f6-ba02-ced124a1cc45
+		sourceLineageTag: agent_dax
+		summarizeBy: none
+		sourceColumn: agent_dax
+
+		annotation SummarizationSetBy = Automatic
+
+	column agent_preview
+		dataType: string
+		lineageTag: 1f725aa4-6e36-42df-9510-0c0113547737
+		sourceLineageTag: agent_preview
+		summarizeBy: none
+		sourceColumn: agent_preview
+
+		annotation SummarizationSetBy = Automatic
+
+	column agent_answer
+		dataType: string
+		lineageTag: f8c3e038-812e-4947-b41a-46437ff837e0
+		sourceLineageTag: agent_answer
+		summarizeBy: none
+		sourceColumn: agent_answer
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: b2041674-104c-4855-9893-d903ea6bf42a
+		sourceLineageTag: model
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 8673cc2d-5402-4bc4-bd88-413ad3ad308d
+		sourceLineageTag: status
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column passed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 79bf9dfb-9f89-41fa-851a-1c28e4639b01
+		sourceLineageTag: passed
+		summarizeBy: none
+		sourceColumn: passed
+
+		annotation SummarizationSetBy = Automatic
+
+	column score
+		dataType: double
+		lineageTag: fc3bdcb9-05e2-4507-88d2-bd03c6f8f439
+		sourceLineageTag: score
+		summarizeBy: sum
+		sourceColumn: score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column failure_reason
+		dataType: string
+		lineageTag: f4206763-c4dc-41eb-9e1a-7a35162712cc
+		sourceLineageTag: failure_reason
+		summarizeBy: none
+		sourceColumn: failure_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column latency_ms
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b8c7a70-76e1-42bf-a910-49a1b49d0385
+		sourceLineageTag: latency_ms
+		summarizeBy: sum
+		sourceColumn: latency_ms
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_tokens
+		dataType: int64
+		formatString: 0
+		lineageTag: 4eecdc80-de1d-447f-90a8-f46f2d3216b4
+		sourceLineageTag: total_tokens
+		summarizeBy: sum
+		sourceColumn: total_tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	column tool_calls_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 318995f3-a4aa-4b2b-be34-48e6d7627b33
+		sourceLineageTag: tool_calls_count
+		summarizeBy: sum
+		sourceColumn: tool_calls_count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agent_eval_results = entity
+		mode: directLake
+		source
+			entityName: agent_eval_results
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_ai_agent'
+

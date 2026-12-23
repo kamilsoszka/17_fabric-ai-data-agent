@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "sm_ai_agent_monitor"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "275a7717-c3bc-a041-4085-f219f5ff099f"
+  }
+}

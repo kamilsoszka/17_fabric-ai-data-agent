@@ -1,0 +1,9 @@
+expression 'DirectLake - lh_ai_agent' =
+		let
+		    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/d06be84c-40b7-41f3-bc6e-b6648abe0a36/2f0ee777-eb2d-44c6-ba57-738ed8857b2d", [HierarchicalNavigation=true])
+		in
+		    Source
+	lineageTag: b3a3db53-6252-4d8e-9a51-ca731af6c4ea
+
+	annotation PBI_IncludeFutureArtifacts = False
+

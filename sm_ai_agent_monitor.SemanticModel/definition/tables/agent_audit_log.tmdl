@@ -1,0 +1,190 @@
+table agent_audit_log
+	lineageTag: 241db199-47ad-42f1-bac4-b96791c8b5ae
+	sourceLineageTag: [dbo].[agent_audit_log]
+
+	measure 'Total Runs' = COUNTROWS('agent_audit_log')
+		formatString: #,0
+
+	measure 'Success Rate' = DIVIDE(CALCULATE(COUNTROWS('agent_audit_log'), 'agent_audit_log'[status] = "success"), COUNTROWS('agent_audit_log'), 0)
+		formatString: 0.0%
+
+	measure 'Avg Latency ms' = AVERAGE('agent_audit_log'[latency_ms])
+		formatString: #,0
+
+	measure 'Total Tokens' = SUM('agent_audit_log'[total_tokens])
+		formatString: #,0
+
+	measure 'Blocked Guardrails' = COALESCE(CALCULATE(COUNTROWS('agent_audit_log'), 'agent_audit_log'[status] = "blocked"), 0)
+		formatString: #,0
+
+	measure 'Avg Latency OK s' = DIVIDE(CALCULATE(AVERAGE('agent_audit_log'[latency_ms]), 'agent_audit_log'[status] = "success"), 1000, 0)
+		formatString: 0.00" s"
+
+	column run_id
+		dataType: string
+		lineageTag: c71d8ff1-1abb-4d31-9a3e-a667fabafb97
+		sourceLineageTag: run_id
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_ts_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 29a08810-e83e-459a-991e-fd7439b99d4b
+		sourceLineageTag: run_ts_utc
+		summarizeBy: none
+		sourceColumn: run_ts_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column question
+		dataType: string
+		lineageTag: e96c9f66-4b21-4f0b-b21c-c19a706263ca
+		sourceLineageTag: question
+		summarizeBy: none
+		sourceColumn: question
+
+		annotation SummarizationSetBy = Automatic
+
+	column provider
+		dataType: string
+		lineageTag: e43051a6-27a3-4b90-aaf7-da9c9aecab53
+		sourceLineageTag: provider
+		summarizeBy: none
+		sourceColumn: provider
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: aedd5b09-6cd4-4524-a83e-a34b0083f43a
+		sourceLineageTag: model
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column generated_dax
+		dataType: string
+		lineageTag: ea8857bd-83a2-4b2c-b7cb-0c7701f5f5c4
+		sourceLineageTag: generated_dax
+		summarizeBy: none
+		sourceColumn: generated_dax
+
+		annotation SummarizationSetBy = Automatic
+
+	column dax_valid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8383ea91-f60a-401a-83a9-07fc8e355a25
+		sourceLineageTag: dax_valid
+		summarizeBy: none
+		sourceColumn: dax_valid
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: b56d6836-65fc-42d8-ab47-c35a730ceb1c
+		sourceLineageTag: status
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column error_message
+		dataType: string
+		lineageTag: 74386843-1335-4b0c-8cbe-81802790902a
+		sourceLineageTag: error_message
+		summarizeBy: none
+		sourceColumn: error_message
+
+		annotation SummarizationSetBy = Automatic
+
+	column row_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 9ef08029-21c7-44d7-819a-80cb627c4b4c
+		sourceLineageTag: row_count
+		summarizeBy: sum
+		sourceColumn: row_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column result_preview
+		dataType: string
+		lineageTag: 38e43c93-12bb-4ae7-bf17-ed4c179c7a79
+		sourceLineageTag: result_preview
+		summarizeBy: none
+		sourceColumn: result_preview
+
+		annotation SummarizationSetBy = Automatic
+
+	column final_answer
+		dataType: string
+		lineageTag: 3e538cb2-4b01-4d07-b970-e2095a4a29fd
+		sourceLineageTag: final_answer
+		summarizeBy: none
+		sourceColumn: final_answer
+
+		annotation SummarizationSetBy = Automatic
+
+	column latency_ms
+		dataType: int64
+		formatString: 0
+		lineageTag: 2132bca1-b6e4-478f-ae48-f04b9402bbfb
+		sourceLineageTag: latency_ms
+		summarizeBy: sum
+		sourceColumn: latency_ms
+
+		annotation SummarizationSetBy = Automatic
+
+	column tool_calls_count
+		dataType: int64
+		formatString: 0
+		lineageTag: f8c311be-75fe-48a3-a8d3-75cefb9d1818
+		sourceLineageTag: tool_calls_count
+		summarizeBy: sum
+		sourceColumn: tool_calls_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column prompt_tokens
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c9d3448-242b-42ab-8c43-7ab405764288
+		sourceLineageTag: prompt_tokens
+		summarizeBy: sum
+		sourceColumn: prompt_tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	column completion_tokens
+		dataType: int64
+		formatString: 0
+		lineageTag: c315be87-ce98-45e8-b35b-f796ddf762f6
+		sourceLineageTag: completion_tokens
+		summarizeBy: sum
+		sourceColumn: completion_tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_tokens
+		dataType: int64
+		formatString: 0
+		lineageTag: e41fc42d-16ac-4257-b265-a83bfed37f12
+		sourceLineageTag: total_tokens
+		summarizeBy: sum
+		sourceColumn: total_tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agent_audit_log = entity
+		mode: directLake
+		source
+			entityName: agent_audit_log
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_ai_agent'
+
