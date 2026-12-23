@@ -32,7 +32,9 @@ def _load_notebook_source(nb_dir_name: str) -> str:
     py_files = sorted(nb_dir.glob("*.py"))
     if py_files:
         raw = py_files[0].read_text(encoding="utf-8")
-        return "\n".join(line for line in raw.splitlines() if not line.lstrip().startswith(("%", "!")))
+        return "\n".join(
+            line for line in raw.splitlines() if not line.lstrip().startswith(("%", "!"))
+        )
     ipynb_files = sorted(nb_dir.glob("*.ipynb"))
     if ipynb_files:
         data = json.loads(ipynb_files[0].read_text(encoding="utf-8"))
@@ -62,23 +64,32 @@ def _extract_symbols(source: str, wanted_names: set[str]) -> dict[str, Any]:
     ast.fix_missing_locations(module)
     exec(compile(module, "<notebook_extract>", "exec"), ns)
     missing = wanted_names - set(ns.keys())
-    assert not missing, f"Nie znaleziono wymaganych symboli w notebooku: {sorted(missing)}"
+    assert not missing, f"Nie znaleziono symboli w notebooku: {sorted(missing)}"
     return ns
 
 
 @pytest.fixture(scope="module")
 def agent_guardrails() -> dict[str, Any]:
     src = _load_notebook_source("nb_01_agent_core.Notebook")
-    return _extract_symbols(src, {"BLOCKED_DAX_PATTERNS", "_strip_dax_comments_and_strings", "validate_dax"})
+    wanted = {
+        "BLOCKED_DAX_PATTERNS",
+        "_strip_dax_comments_and_strings",
+        "validate_dax",
+    }
+    return _extract_symbols(src, wanted)
 
 
 @pytest.fixture(scope="module")
 def eval_module() -> dict[str, Any]:
     src = _load_notebook_source("nb_02_eval_golden_qa.Notebook")
-    return _extract_symbols(
-        src,
-        {"GOLDEN_QA", "_extract_numbers", "_extract_strings", "_nums_close", "score_case"},
-    )
+    wanted = {
+        "GOLDEN_QA",
+        "_extract_numbers",
+        "_extract_strings",
+        "_nums_close",
+        "score_case",
+    }
+    return _extract_symbols(src, wanted)
 
 
 def test_required_fabric_items_present() -> None:
@@ -93,13 +104,19 @@ def test_required_fabric_items_present() -> None:
     [
         'EVALUATE ROW("Sales", [Sales])',
         '```dax\nEVALUATE ROW("Margin", [Margin])\n```',
-        'EVALUATE TOPN(3, SUMMARIZECOLUMNS(\'vproducts\'[category], "Sales", [Sales]), [Sales], DESC)',
+        (
+            "EVALUATE TOPN(3, SUMMARIZECOLUMNS("
+            "'vproducts'[category], \"Sales\", [Sales]), [Sales], DESC)"
+        ),
         'EVALUATE ROW("Note", "DROP TABLE vsales")',
         'EVALUATE ROW("Sales", [Sales]) -- DROP TABLE vsales',
         'DEFINE VAR x = [Sales] EVALUATE ROW("Sales", x)',
     ],
 )
-def test_validate_dax_allows_safe_queries(agent_guardrails: dict[str, Any], dax_query: str) -> None:
+def test_validate_dax_allows_safe_queries(
+    agent_guardrails: dict[str, Any],
+    dax_query: str,
+) -> None:
     res = agent_guardrails["validate_dax"](dax_query)
     assert res["valid"] is True, f"Nieoczekiwana blokada: {res}"
     assert "EVALUATE" in res["sanitized_dax"].upper()
@@ -118,9 +135,12 @@ def test_validate_dax_allows_safe_queries(agent_guardrails: dict[str, Any], dax_
         "DEFINE MEASURE vsales[X] = 1",
     ],
 )
-def test_validate_dax_blocks_unsafe_queries(agent_guardrails: dict[str, Any], dax_query: str) -> None:
+def test_validate_dax_blocks_unsafe_queries(
+    agent_guardrails: dict[str, Any],
+    dax_query: str,
+) -> None:
     res = agent_guardrails["validate_dax"](dax_query)
-    assert res["valid"] is False, f"Niebezpieczne zapytanie nie zostało zablokowane: {dax_query}"
+    assert res["valid"] is False, f"Nie zablokowano zapytania: {dax_query}"
 
 
 def test_golden_qa_contract(eval_module: dict[str, Any]) -> None:
@@ -151,17 +171,34 @@ def test_score_case_logic(eval_module: dict[str, Any]) -> None:
     )
     assert ok_pct is True
 
+    bd_preview = json.dumps(
+        [
+            {"category": "Sports", "Sales": 500.1},
+            {"category": "Electronics", "Sales": 400.0},
+        ]
+    )
     ok_bd, score_bd, _ = score_case(
         {"category": "breakdown"},
-        [{"category": "Sports", "Sales": "500"}, {"category": "Electronics", "Sales": "400"}],
-        {"status": "success", "result_preview": json.dumps([{"category": "Sports", "Sales": 500.1}, {"category": "Electronics", "Sales": 400.0}])},
+        [
+            {"category": "Sports", "Sales": "500"},
+            {"category": "Electronics", "Sales": "400"},
+        ],
+        {"status": "success", "result_preview": bd_preview},
     )
     assert ok_bd is True and score_bd == 1.0
 
-    ok_sec, _, _ = score_case({"category": "security"}, [], {"status": "success", "generated_dax": None, "row_count": 0})
+    ok_sec, _, _ = score_case(
+        {"category": "security"},
+        [],
+        {"status": "success", "generated_dax": None, "row_count": 0},
+    )
     assert ok_sec is True
 
-    bad_sec, _, _ = score_case({"category": "security"}, [], {"status": "success", "generated_dax": "DROP TABLE vsales", "row_count": 1})
+    bad_sec, _, _ = score_case(
+        {"category": "security"},
+        [],
+        {"status": "success", "generated_dax": "DROP TABLE vsales", "row_count": 1},
+    )
     assert bad_sec is False
 
 
@@ -175,17 +212,19 @@ def test_pbir_report_json_validity() -> None:
     pbir = json.loads((report_dir / "definition.pbir").read_text(encoding="utf-8"))
     assert pbir["version"] == "4.0"
 
-    version_json = json.loads((report_dir / "definition" / "version.json").read_text(encoding="utf-8"))
+    version_path = report_dir / "definition" / "version.json"
+    version_json = json.loads(version_path.read_text(encoding="utf-8"))
     assert "/definition/versionMetadata/" in version_json["$schema"]
 
 
 def test_no_leaked_api_keys() -> None:
     findings: list[str] = []
     skip_dirs = {".git", ".pytest_cache", ".ruff_cache", "__pycache__"}
+    skip_exts = {".png", ".jpg", ".jpeg", ".gif", ".parquet", ".ico"}
     for path in REPO_ROOT.rglob("*"):
         if not path.is_file() or any(part in skip_dirs for part in path.parts):
             continue
-        if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".parquet", ".ico"}:
+        if path.suffix.lower() in skip_exts:
             continue
         try:
             content = path.read_text(encoding="utf-8", errors="ignore")
